@@ -1,0 +1,11 @@
+services:
+  db:
+    image: dhi.io/postgres:18-alpine3.22-dev
+    container_name: postgres_go_api
+    environment:
+      - POSTGRES_USER=myuser
+      - POSTGRES_PASSWORD=mypassword
+      - POSTGRES_DB=auth_db
+    ports:
+      - "5432:5432"
+    # Al no declarar 'volumes', los datos vivirán solo en la RAM/Capa de escritura del contenedor
