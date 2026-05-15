@@ -3,7 +3,7 @@ package database
 import (
 	"database/sql"
 
-	_ "github.com/lib/pq"
+	_ "github.com/jackc/pgx/v5/stdlib"
 )
 
 type Connection struct {
@@ -11,7 +11,7 @@ type Connection struct {
 }
 
 func NewDatabase() *Connection {
-	db, err := sql.Open("postgres", "host=localhost dbname=auth_db user=myuser password=mypassword sslmode=disable connect_timeout=5")
+	db, err := sql.Open("pgx", "host=localhost dbname=auth_db user=myuser password=mypassword sslmode=disable connect_timeout=5")
 	if err != nil {
 		panic("Database no init")
 	}

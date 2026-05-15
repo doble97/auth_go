@@ -6,6 +6,7 @@ import (
 
 	"github.com/doble97/auth_go/internal/auth/domain/entities"
 	"github.com/doble97/auth_go/internal/auth/domain/interfaces"
+	sharedentities "github.com/doble97/auth_go/internal/shared/domain/entities"
 	"github.com/doble97/auth_go/internal/shared/platform/database"
 )
 
@@ -30,7 +31,7 @@ func (a *AuthDSImp) GetUserByEmail(email string) (*entities.User, error) {
 	if err != nil {
 		if err == sql.ErrNoRows {
 			// Es mejor devolver nil, nil o un error controlado que un panic
-			return nil, err
+			return nil, sharedentities.ErrInvalidCredentials
 		}
 		return nil, err
 	}
@@ -40,13 +41,17 @@ func (a *AuthDSImp) GetUserByEmail(email string) (*entities.User, error) {
 
 // InsertUser implements [interfaces.AuthDS].
 func (a *AuthDSImp) InsertUser(data *entities.User) (*entities.User, error) {
+	// _, err := a.GetUserByEmail(data.Email)
+	// if err == nil {
+	// 	return nil, sharedentities.ErrCreateUser
+	// }
 	query := "INSERT INTO users (name, last_name, email, password) VALUES ($1, $2, $3, $4)"
 	var lastID int
 	// result, err := a.Exec(query, data.Name, data.LastName, data.Password)
-	err := a.QueryRow(query, data.Name, data.LastName, data.Email, data.Password).Scan(lastID)
+	err := a.QueryRow(query, data.Name, data.LastName, data.Email, data.Password).Scan(&lastID)
 	if err != nil {
 		log.Fatal("Error al insertar:", err)
-		return nil, err
+		return nil, sharedentities.ErrInternalServer
 	}
 	*data.ID = lastID
 	return data, nil
